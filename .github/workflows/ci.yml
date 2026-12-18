@@ -1,0 +1,30 @@
+name: QuickDine PR Checks
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck (server & client)
+        run: npm run lint
+
+      - name: Run server integration tests
+        run: npm test
+
+      - name: Build server and client
+        run: npm run build
